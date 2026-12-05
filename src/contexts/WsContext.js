@@ -25,6 +25,7 @@ import {
     useHttpQueueContext,
 } from "../contexts"
 import { useHttpFn } from "../hooks"
+import { reportServerUploadProgress } from "../adapters"
 import { getCookie, splitArrayByLines, dispatchToExtensions } from "../components/Helpers"
 import { T } from "../components/Translations"
 
@@ -98,6 +99,10 @@ const WsContextProvider = ({ children }) => {
                                 dialogs.setShowKeepConnected(true)
                             }
                         }
+                        break
+                    case "PROGRESS":
+                        //real upload progress from the board
+                        reportServerUploadProgress(parseFloat(eventLine[1]))
                         break
                     case "NOTIFICATION":
                         //Show notification

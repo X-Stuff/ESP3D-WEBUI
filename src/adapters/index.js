@@ -19,6 +19,6 @@
 */
 import { h } from "preact"
 
-import { httpAdapter } from "./httpAdapter"
+import { httpAdapter, reportServerUploadProgress } from "./httpAdapter"
 
-export { httpAdapter }
+export { httpAdapter, reportServerUploadProgress }

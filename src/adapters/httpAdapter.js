@@ -19,6 +19,22 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
+/*
+ * Upload progress
+ * The browser reports the bytes it handed to the network stack: Chrome on
+ * Windows can "send" a whole file in a moment while the board still needs
+ * seconds or minutes to process it. So the browser value stops at 99% until
+ * the board answers, and progress reported by the board over the websocket
+ * ("PROGRESS:<percent>") replaces it once it arrives.
+ */
+let activeUpload = null
+
+const reportServerUploadProgress = (percent) => {
+    if (!activeUpload || isNaN(percent)) return
+    activeUpload.fromServer = true
+    activeUpload.setProgress(Math.min(Math.max(percent, 0), 100))
+}
+
 /**
  * Execute XMLHttpRequest
  * @param {string} url
@@ -43,11 +59,20 @@ const httpAdapter = (url, params = {}, setUploadProgress = () => {}) => {
             setUploadProgress(perc)
         })
     } else {
+        const upload = { setProgress: setUploadProgress, fromServer: false }
+        if (body) {
+            activeUpload = upload
+            xhr.addEventListener("loadend", () => {
+                if (activeUpload === upload) activeUpload = null
+            })
+        }
         xhr.upload.addEventListener("progress", (e) => {
+            if (upload.fromServer) return
             const done = e.position || e.loaded
             const total = e.totalSize || e.total
             const perc = Math.floor((done / total) * 1000) / 10
-            setUploadProgress(perc)
+            // sent is not processed: 100% only when the board answers
+            setUploadProgress(Math.min(perc, 99))
         })
     }
 
@@ -117,4 +142,4 @@ const httpAdapter = (url, params = {}, setUploadProgress = () => {}) => {
     }
 }
 
-export { httpAdapter }
+export { httpAdapter, reportServerUploadProgress }

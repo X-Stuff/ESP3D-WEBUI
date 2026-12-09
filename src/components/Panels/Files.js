@@ -181,11 +181,11 @@ const FilesPanel = () => {
                                     : T("S84").replace("%s", feedback.arg),
                             type: "error",
                         })
-                    } else {
-                        //Success now refresh content"
-                        onRefresh(null, false)
-                        return
                     }
+                    //refresh content even on error, so the list shows the
+                    //actual state of the storage
+                    onRefresh(null, false)
+                    return
                 }
             }
             setIsLoading(false)

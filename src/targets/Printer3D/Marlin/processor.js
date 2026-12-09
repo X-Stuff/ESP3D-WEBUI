@@ -116,7 +116,14 @@ const processStream = (type = "stream", data = "") => {
         }
 
         //error or got end without start
-        if (step.error(data) || (step.end(data) && !onGoingQuery.started)) {
+        //(unless the step expects the end of a previous command first,
+        //like the "ok" of M21 in "M21;M30 #")
+        if (
+            step.error(data) ||
+            (step.end(data) &&
+                !onGoingQuery.started &&
+                !step.ignoreEndBeforeStart)
+        ) {
             stopCatchResponse()
             if (onGoingQuery.feedback)
                 onGoingQuery.feedback({

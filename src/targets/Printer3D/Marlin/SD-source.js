@@ -158,10 +158,16 @@ const responseSteps = {
         },
     },
     delete: {
+        //"M21;M30 #": the "ok" of M21 comes before "File deleted"
+        ignoreEndBeforeStart: true,
         start: (data) => data.startsWith("File deleted"),
         end: (data) => data.startsWith("ok") && !data.startsWith("ok T:"),
         error: (data) => {
-            return data.startsWith("Deletion failed")
+            return (
+                data.startsWith("Deletion failed") ||
+                data.indexOf("echo:No SD card") != -1 ||
+                data.indexOf("echo:No media") != -1
+            )
         },
     },
 }
